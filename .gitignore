@@ -1,0 +1,29 @@
+# Raw / large datasets (fetched via scripts; some licences restrict re-hosting)
+data_raw/
+
+# Local working files, drafts and build artifacts (not part of the published repo)
+private/
+doc/
+docs/deliverables.md
+docs/video_narration.md
+outputs/video2/
+outputs/demo/index.html
+outputs/demo/pastureghg_3d.mp4
+outputs/demo/preview_sat.png
+outputs/demo/_*.html
+outputs/demo/frames3d/
+outputs/demo/vidframes/
+scripts/build_video.py
+scripts/build_video2.py
+scripts/fetch_assets.py
+assets/
+
+# Python / LaTeX / tooling
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.synctex.gz
+.playwright-mcp/
+.DS_Store

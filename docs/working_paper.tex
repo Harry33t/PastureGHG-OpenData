@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx,booktabs,xcolor,caption,hyperref,enumitem,amsmath,float}
+\usepackage{fontspec}
+\definecolor{accent}{HTML}{1b7f5c}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,
+  pdftitle={Where and when to measure soil N2O in grazed pasture},
+  pdfauthor={Guanxiong Huang}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcommand{\nto}{N\textsubscript{2}O}
+
+\title{\vspace{-1.4cm}Where and when to measure soil \nto{} in grazed pasture\\[3pt]
+\large A spatial sampling-design study built on open data}
+\author{Guanxiong Huang \\[2pt]
+\normalsize College of Information Engineering, Northwest A\&F University, Yangling, China \\[2pt]
+\normalsize \texttt{harry.huang@nwafu.edu.cn} \quad\textbar\quad working paper, draft for discussion}
+\date{\normalsize 2026 \quad\textbar\quad code and data: \texttt{PastureGHG-OpenData}}
+
+\begin{document}\maketitle\vspace{-0.5cm}
+
+\begin{abstract}\small
+\noindent Nitrous oxide (\nto{}) from grazed pasture is dominated by short ``hot moments'' that follow
+urine deposition, fertilisation and rainfall rewetting. Because these events are brief, infrequent
+sampling can mis-estimate the seasonal total, yet continuous measurement is costly. This paper treats
+sampling design itself as the question, and studies it on three open, real \nto{} datasets that span
+three emission regimes, comparing random, fixed-interval, risk-guided and stratified sampling. The risk
+scores use only weather information that would be available before a field visit. The best strategy
+turns out to depend on the regime. Where rainfall and temperature track the spikes, risk-guided sampling
+about doubles the chance of capturing a hot moment, and an inverse-probability correction keeps the
+estimate unbiased. Where the pulse is sustained, evenly spread or stratified sampling is more accurate,
+and concentrating effort on the predicted peaks is counter-productive for the cumulative total. Where
+the spikes are not predictable from weather, no schedule removes a cumulative uncertainty of roughly
+20--80\%, which is itself an argument for continuous in-field measurement. A paddock-scale risk map adds
+the spatial question of where to deploy. The workflow is reproducible from open data and is intended to
+transfer to New Zealand pasture systems.
+\end{abstract}
+
+\section{Introduction}
+Agriculture is the largest source of New Zealand's greenhouse-gas emissions (about 53\% of the gross
+total; \nto{} about 9\%, almost all of it agricultural). Soil \nto{} from grazed pasture varies sharply
+in space and time, and a large part of the annual emission occurs in brief hot moments after urine or
+dung deposition, fertilisation, and the rewetting of dry soil by rain. Low-frequency manual campaigns
+can miss these peaks, while continuous measurement is expensive. Portable trace-gas analysers now allow
+many more samples per day, but field effort is still limited, so deciding where and when to measure
+remains a practical problem. This study does not attempt to predict absolute emissions, which would
+require site-calibrated flux data. Instead it asks whether sampling informed by weather and management
+recovers emissions and detects hot moments more efficiently than blind sampling, and under what
+conditions. The work is therefore one of sampling prioritisation and risk stratification rather than
+calibrated prediction.
+
+\section{Data}
+All datasets are openly licensed. Three flux datasets cover distinct emission regimes, and co-located
+weather data provide the covariates used for the risk scores.
+
+\begin{center}\small
+\begin{tabular}{@{}lllc@{}}\toprule
+Dataset & System & \nto{} method / frequency & Licence\\\midrule
+Harris/Kaserstatt & alpine meadow, control vs fert. & automatic chamber, $\sim$2-hourly & CC BY 4.0\\
+UKCEH sheep urine & real/artificial urine, upland & automatic chamber, 8/day & OGL\\
+Easter Bush & intensively grazed grassland & eddy covariance, half-hourly, $\sim$6 mo & OGL\\\bottomrule
+\end{tabular}\end{center}
+
+The spatial layers used for the risk map in Section~\ref{sec:where} are EuroCrops paddock boundaries
+(CC BY-SA), SoilGrids 250\,m (CC BY) and NASA POWER climate data.
+
+\section{Methods}
+The high-frequency flux series is taken as the reference, and the cumulative or mean emission is computed
+from it; the eddy-covariance \nto{} is de-spiked and aggregated to daily means. Given a budget of $K$
+samples, four strategies are compared: random; fixed interval, averaged over starting phases; risk-guided,
+where the sampling probability follows a weather-risk score; and stratified, an even grid with extra
+samples added in high-risk windows. The risk score uses only information known before a visit, never the
+flux value, so the comparison is not circular. For the estimator, flux is linearly interpolated between
+sampled days and integrated; for preferential sampling we add an inverse-probability (H\'ajek) estimator.
+The metrics are the absolute error in the cumulative or mean flux, the probability of including a
+hot-moment point, and the 95th-percentile (worst-case) error.
+
+\section{Results}
+\subsection{Short spikes with a predictive driver}
+At the alpine site, an a-priori guess based on soil moisture had no relationship with the flux
+($r=-0.03$). The drivers identified from the data, rainfall pulses and soil temperature ($r=+0.25$),
+about doubled the probability of capturing a peak at every budget. A simple average of the
+preferentially-sampled data was biased upward, but the inverse-probability correction restored accuracy,
+giving the best or joint-best estimate at every budget (Fig.~\ref{fig:e1}).
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{outputs/sampling_strategy_comparison.png}
+\caption{Experiment 1 (Harris). Risk-guided sampling roughly doubles hot-point capture; the
+inverse-probability correction removes the averaging bias.}\label{fig:e1}\end{figure}
+
+\subsection{A sustained pulse: even coverage outperforms hot-spot sampling}
+The real sheep-urine patches produced a delayed pulse lasting about two weeks. For the cumulative target,
+concentrating samples on the predicted peaks was the least accurate option, because it leaves the rest of
+the curve under-sampled; fixed-interval and stratified sampling performed best (Fig.~\ref{fig:e2}).
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{outputs/urine_cumulative_comparison.png}
+\caption{Experiment 2 (UKCEH urine). For the seasonal total, sampling only the hot spots is the least
+accurate strategy; even coverage does better.}\label{fig:e2}\end{figure}
+
+\subsection{Episodic, weather-unpredictable spikes}
+On the continuous eddy-covariance season the spikes were driven by management and were not predictable
+from weather ($r=0.04$). Even with 28 campaign days the mean cumulative error was 20--27\%, with a
+worst case of 43--78\% (Fig.~\ref{fig:e3}). This uncertainty is intrinsic to the data and gives a
+quantitative argument for continuous in-field measurement.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{outputs/easter_bush_season_comparison.png}
+\caption{Experiment 3 (Easter Bush, continuous EC). When the spikes are not predictable from weather, no
+schedule removes the cumulative uncertainty.}\label{fig:e3}\end{figure}
+
+\subsection{A decision rule}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Emission regime & Driver predictable? & Suggested strategy\\\midrule
+Short spike & yes, driver known & Risk-guided with IPW\\
+Sustained pulse & weakly & Fixed or stratified grid\\
+Episodic spike & no ($r\approx0$) & Stratified, or continuous measurement\\
+Unknown or mixed & --- & Stratified (grid plus risk)\\\bottomrule
+\end{tabular}\end{center}
+Two points hold across the regimes: concentrating sampling on predicted hot spots tends to degrade the
+cumulative estimate, and spikes that cannot be predicted from weather call for continuous measurement.
+
+\section{From when to where: a paddock-scale risk map}\label{sec:where}
+We score 5{,}432 real grassland paddocks (EuroCrops, Eifel) with a transparent agronomic rule,
+$\text{risk}=(0.55\,z(\text{clay})+0.45\,z(\text{N}))\cdot\text{season}$, using SoilGrids and NASA POWER.
+This produces a risk map and a corresponding sampling plan (Fig.~\ref{fig:e4}). Interactive 3D views of
+the risk terrain and the urine hot moment are included in the accompanying demo (Fig.~\ref{fig:3d}).
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{outputs/parcel_risk_map.png}
+\caption{Experiment 4. Paddock-scale \nto{} risk map and the 20 highest-risk sampling sites, from open
+data only.}\label{fig:e4}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{outputs/demo/preview_terrain.png}\hfill
+\includegraphics[width=0.49\textwidth]{outputs/demo/preview_ridge.png}
+\caption{Interactive 3D demo (rotatable): \nto{} risk over real paddocks on the real terrain, with the
+highest-risk sites (left), and the sheep-urine hot moment as a 3D flux ridge (right).}\label{fig:3d}\end{figure}
+
+\section{Transfer to New Zealand and limitations}
+The pipeline is a generic table of (timestamp, flux, covariate) values together with a spatial layer
+stack, so it can be moved to New Zealand by substituting Massey or Whenua Haumanu paddock boundaries for
+EuroCrops and S-map for SoilGrids. The main limitations are that this is sampling prioritisation rather
+than calibrated prediction; that it rests on three sites and seasons; that the analysis is at daily
+resolution; and that the error magnitudes are relative to each dataset's own, itself uncertain, reference.
+
+\section{Conclusion}
+On real open \nto{} data, risk-guided sampling helps only when a driver actually predicts the hot moments;
+concentrating sampling on predicted hot spots tends to worsen the cumulative estimate; a stratified
+grid-with-risk design is a sensible default; and weather-unpredictable spikes leave a large, irreducible
+sampling uncertainty that motivates continuous measurement. The analysis is reproducible from open data
+and is ready to be calibrated on New Zealand pasture greenhouse-gas campaigns.
+
+\vspace{4pt}\footnotesize\textbf{Data and code.} All datasets are openly licensed (CC BY, OGL, CC BY-SA);
+see \texttt{docs/data\_inventory.md} in the repository. Experiments \texttt{01--04} and the 3D demo
+reproduce with \texttt{pandas}, \texttt{numpy}, \texttt{scikit-learn}, \texttt{matplotlib},
+\texttt{geopandas} and \texttt{plotly}.
+
+\clearpage
+\appendix
+\section{Interactive 3D demo (stills)}\normalsize
+The companion interactive demo (rotatable in any browser) renders the same data in 3D. Static frames are
+shown below.
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{outputs/demo/preview_sat.png}
+\caption{Esri satellite imagery draped on the Eifel digital elevation model, with the 20 highest-risk
+sites marked. A remote-sensing-style view of where to deploy.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.49\textwidth]{outputs/demo/preview_terrain.png}\hfill
+\includegraphics[width=0.49\textwidth]{outputs/demo/preview_ridge.png}
+\caption{Left: \nto{} risk on the same terrain (colour is risk; grey is non-paddock land). Right: the
+sheep-urine hot moment as a 3D flux ridge above the control chambers. The demo also includes an
+interactive sampling-strategy explorer.}\end{figure}
+\end{document}
